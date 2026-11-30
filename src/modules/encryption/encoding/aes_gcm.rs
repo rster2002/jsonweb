@@ -1,33 +1,74 @@
-use std::marker::PhantomData;
+use crate::modules::encryption::{EncryptionResult, JweContentEncryption};
 use aes::Aes256;
-use aes_gcm::{AesGcm};
+use aes::cipher::{BlockCipherEncrypt, InOutBuf, KeyInit, KeySizeUser};
+use aes::cipher::array::ArraySize;
+use aes_gcm::aead::common::Generate;
+use aes_gcm::{AeadInOut, AesGcm, Key, Nonce};
 use digest::common::BlockSizeUser;
-use digest::typenum::{Unsigned, U12, U16};
-use crate::modules::encryption::JweEncoding;
+use digest::typenum::{U12, U16, Unsigned};
+use std::marker::PhantomData;
+use crate::algorithm::JwEnc;
 
-pub type Aes256GmcEncoding = AesGcmEncoding<Aes256>;
+pub type Aes256GmcEncoding = AesGcmEncoding<Aes256, U12>;
+
+impl JwEnc for Aes256GmcEncoding {
+    const ENC: &'static str = "A256GCM";
+}
 
 #[derive(Debug)]
-pub struct AesGcmEncoding<A>
-where A : BlockSizeUser<BlockSize = U16>
+pub struct AesGcmEncoding<A, N>
+where
+    A: KeySizeUser + KeyInit + BlockCipherEncrypt + BlockSizeUser<BlockSize = U16>,
+    N: ArraySize,
 {
-    _p: PhantomData<A>,
+    _a: PhantomData<A>,
+    _n: PhantomData<N>,
 }
 
 impl Default for Aes256GmcEncoding {
     fn default() -> Self {
-        Self { _p: PhantomData }
+        Self {
+            _a: PhantomData,
+            _n: PhantomData,
+        }
     }
 }
 
-impl<A> JweEncoding for AesGcmEncoding<A>
-where A : BlockSizeUser<BlockSize = U16>
+impl<A, N> JweContentEncryption for AesGcmEncoding<A, N>
+where
+    A: KeySizeUser + KeyInit + BlockCipherEncrypt + BlockSizeUser<BlockSize = U16>,
+    N: ArraySize,
 {
     type Error = !;
-    const ENC: &'static str = "";
-    const CEK_LENGTH: usize = A::BlockSize::USIZE;
+    // const ENC: &'static str = "";
+    const CEK_LENGTH: usize = A::KeySize::USIZE;
 
-    fn encrypt(&self, cek: &[u8], data: &[u8]) -> Result<Vec<u8>, Self::Error> {
-        todo!()
+    fn nonce(&self) -> Result<Vec<u8>, Self::Error> {
+        let nonce = Nonce::<N>::generate();
+        Ok(nonce.to_vec())
+    }
+
+    fn encrypt(
+        &self,
+        cek: &[u8],
+        nonce: &[u8],
+        additional: &[u8],
+        data: &[u8],
+    ) -> Result<EncryptionResult, Self::Error> {
+        dbg!(&cek.len());
+        dbg!(A::KeySize::USIZE);
+        let key = Key::<A>::try_from(cek).unwrap();
+        let nonce = Nonce::<N>::try_from(nonce).unwrap();
+
+        let cipher = AesGcm::<A, N>::new(&key);
+        let mut output = vec![0; data.len()];
+        let in_out = InOutBuf::new(&data, &mut output).unwrap();
+
+        let tag = cipher.encrypt_inout_detached(&nonce, additional, in_out).unwrap();
+
+        Ok(EncryptionResult {
+            ciphertext: output,
+            tag: tag.to_vec(),
+        })
     }
 }
