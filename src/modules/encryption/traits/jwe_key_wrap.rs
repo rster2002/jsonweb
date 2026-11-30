@@ -3,8 +3,6 @@ use crate::modules::encryption::random_cek;
 pub trait JweKeyWrap {
     type Error: std::error::Error;
 
-    const ALG: &'static str;
-
     /// Return the wrapped CEK using this algorithm, returning the JWE Encrypted Key, or an empty
     /// array if no wrapping is performed.
     fn wrap(&self, cek: &[u8]) -> Result<Vec<u8>, Self::Error>;

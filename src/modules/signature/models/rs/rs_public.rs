@@ -1,5 +1,7 @@
-
 use crate::modules::key::{JwkPublicParams, JwkType};
+use crate::modules::params::rsa::{RSAPrivateParams, RSAPublicParams};
+use crate::modules::signature::JwsVerify;
+use crate::modules::signature::rs::{RSError, RSPrivate};
 use base64::Engine;
 use base64::prelude::BASE64_URL_SAFE_NO_PAD;
 use const_oid::AssociatedOid;
@@ -7,20 +9,19 @@ use digest::Digest;
 use rsa::traits::PublicKeyParts;
 use rsa::{BoxedUint, PublicKey};
 use std::marker::PhantomData;
-use crate::modules::params::rsa::{RSAPrivateParams, RSAPublicParams};
-use crate::modules::signature::JwVerify;
-use crate::modules::signature::rs::{RSError, RSPrivate};
 
 #[derive(Debug, Clone)]
 pub struct RSPublic<D>
-where D : Digest + AssociatedOid,
+where
+    D: Digest + AssociatedOid,
 {
     pub(crate) public_key: PublicKey,
     _p: PhantomData<D>,
 }
 
-impl<D> JwVerify for RSPublic<D>
-where D : Digest + AssociatedOid,
+impl<D> JwsVerify for RSPublic<D>
+where
+    D: Digest + AssociatedOid,
 {
     type Error = RSError;
 
@@ -34,7 +35,8 @@ where D : Digest + AssociatedOid,
 }
 
 impl<D> From<&RSPrivate<D>> for RSPublic<D>
-where D : Digest + AssociatedOid,
+where
+    D: Digest + AssociatedOid,
 {
     fn from(value: &RSPrivate<D>) -> Self {
         RSPublic {
@@ -87,7 +89,8 @@ where
 }
 
 impl<D> JwkPublicParams for RSPublic<D>
-where D : Digest + AssociatedOid,
+where
+    D: Digest + AssociatedOid,
 {
     type PublicParams = RSAPublicParams;
 }

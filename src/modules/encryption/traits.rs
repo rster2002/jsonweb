@@ -1,11 +1,9 @@
-mod jwe_key_agreement;
-mod jwe_encrypt;
-mod jwe_decryption;
-mod jwe_encoding;
 mod jwe_compression;
+mod jwe_encoding;
+mod jwe_key_unwrap;
+mod jwe_key_wrap;
 
-pub use jwe_key_agreement::JweKeyAgreement;
-pub use jwe_encrypt::JweKeyWrap;
-pub use jwe_decryption::JweDecryption;
-pub use jwe_encoding::JweContentEncryption;
 pub use jwe_compression::JweCompression;
+pub use jwe_encoding::JweEncoding;
+pub use jwe_key_unwrap::JweKeyUnwrap;
+pub use jwe_key_wrap::JweKeyWrap;

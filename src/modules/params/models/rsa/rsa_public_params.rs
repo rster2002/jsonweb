@@ -19,10 +19,7 @@ impl RSAPublicParams {
         let n = BASE64_URL_SAFE_NO_PAD.encode(public_key.n().to_be_bytes());
         let e = BASE64_URL_SAFE_NO_PAD.encode(public_key.e_bytes());
 
-        Ok(RSAPublicParams {
-            n,
-            e,
-        })
+        Ok(RSAPublicParams { n, e })
     }
 
     /// Returns the public key corresponding to the given RSA public parameters.

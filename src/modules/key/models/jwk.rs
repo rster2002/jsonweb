@@ -36,11 +36,11 @@ impl TryFrom<Value> for Jwk {
 
 #[cfg(test)]
 mod tests {
-    use serde_json::json;
     use crate::modules::header::JoseHeader;
     use crate::modules::key::Jwk;
     use crate::modules::signature::rs::RS256Private;
     use crate::modules::signature::sign_compact;
+    use serde_json::json;
 
     #[test]
     fn scratch() {

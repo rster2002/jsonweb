@@ -7,9 +7,7 @@ use crate::modules::signature::es::{ESError, ESPrivate, ESPublic};
 pub type ES256Private = ESPrivate<p256::NistP256>;
 
 impl JwAlg for ES256Private {
-    fn alg() -> impl AsRef<str> {
-        "ES256"
-    }
+    const ALG: &'static str = "ES256";
 }
 
 impl TryFrom<ECPrivateParams> for ES256Private {
@@ -28,7 +26,10 @@ impl TryInto<ECPrivateParams> for ES256Private {
     type Error = ESError;
 
     fn try_into(self) -> Result<ECPrivateParams, Self::Error> {
-        Ok(ECPrivateParams::from_secret_key(&self.signing_key.into(), "P-256")?)
+        Ok(ECPrivateParams::from_secret_key(
+            &self.signing_key.into(),
+            "P-256",
+        )?)
     }
 }
 
@@ -36,7 +37,10 @@ impl TryInto<ECPublicParams> for ES256Private {
     type Error = ESError;
 
     fn try_into(self) -> Result<ECPublicParams, Self::Error> {
-        Ok(ECPublicParams::from_public_key(&self.signing_key.verifying_key().into(), "P-256")?)
+        Ok(ECPublicParams::from_public_key(
+            &self.signing_key.verifying_key().into(),
+            "P-256",
+        )?)
     }
 }
 
@@ -52,9 +56,7 @@ impl JwkPublicParams for ES256Private {
 pub type ES256Public = ESPublic<p256::NistP256>;
 
 impl JwAlg for ES256Public {
-    fn alg() -> impl AsRef<str> {
-        "ES256"
-    }
+    const ALG: &'static str = "ES256";
 }
 
 impl TryFrom<ECPublicParams> for ES256Public {
@@ -73,7 +75,10 @@ impl TryInto<ECPublicParams> for ES256Public {
     type Error = ESError;
 
     fn try_into(self) -> Result<ECPublicParams, Self::Error> {
-        Ok(ECPublicParams::from_public_key(&self.verifying_key.into(), "P-256")?)
+        Ok(ECPublicParams::from_public_key(
+            &self.verifying_key.into(),
+            "P-256",
+        )?)
     }
 }
 

@@ -1,7 +1,7 @@
-use std::borrow::Cow;
+use crate::algorithm::JwAlg;
 use bon::Builder;
 use serde::{Deserialize, Serialize};
-use crate::algorithm::JwAlg;
+use std::borrow::Cow;
 
 // TODO decide whether this should be separated for the different shapes.
 #[derive(Debug, Clone, Serialize, Deserialize, Default, Builder)]
@@ -69,11 +69,12 @@ impl JoseHeader {
 }
 
 impl<A> From<&A> for JoseHeader
-where A : JwAlg
+where
+    A: JwAlg,
 {
     fn from(_: &A) -> Self {
         JoseHeader {
-            alg: Some(A::alg().as_ref().to_string()),
+            alg: Some(A::ALG.to_string()),
             ..Default::default()
         }
     }

@@ -1,5 +1,5 @@
-mod functions;
 mod error;
+mod functions;
 mod models;
 mod traits;
 
@@ -9,6 +9,6 @@ pub use functions::verify_compact::verify_compact;
 
 pub use models::*;
 
-pub use traits::jw_sign::JwSign;
-pub use traits::jw_verify::JwVerify;
-pub use traits::partial_jw_alg_verify::PartialJwAlgVerify;
+pub use traits::jws_sign::JwsSign;
+pub use traits::jws_verify::JwsVerify;
+pub use traits::partial_jws_verify::PartialJwsVerify;

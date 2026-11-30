@@ -7,9 +7,7 @@ use crate::modules::signature::es::{ESError, ESPrivate, ESPublic};
 pub type ES384Private = ESPrivate<p384::NistP384>;
 
 impl JwAlg for ES384Private {
-    fn alg() -> impl AsRef<str> {
-        "ES384"
-    }
+    const ALG: &'static str = "ES384";
 }
 
 impl TryFrom<ECPrivateParams> for ES384Private {
@@ -28,7 +26,10 @@ impl TryInto<ECPrivateParams> for ES384Private {
     type Error = ESError;
 
     fn try_into(self) -> Result<ECPrivateParams, Self::Error> {
-        Ok(ECPrivateParams::from_secret_key(&self.signing_key.into(), "P-384")?)
+        Ok(ECPrivateParams::from_secret_key(
+            &self.signing_key.into(),
+            "P-384",
+        )?)
     }
 }
 
@@ -40,7 +41,10 @@ impl TryInto<ECPublicParams> for ES384Private {
     type Error = ESError;
 
     fn try_into(self) -> Result<ECPublicParams, Self::Error> {
-        Ok(ECPublicParams::from_public_key(&self.signing_key.verifying_key().into(), "P-384")?)
+        Ok(ECPublicParams::from_public_key(
+            &self.signing_key.verifying_key().into(),
+            "P-384",
+        )?)
     }
 }
 
@@ -52,9 +56,7 @@ impl JwkPublicParams for ES384Private {
 pub type ES384Public = ESPublic<p384::NistP384>;
 
 impl JwAlg for ES384Public {
-    fn alg() -> impl AsRef<str> {
-        "ES384"
-    }
+    const ALG: &'static str = "ES384";
 }
 
 impl TryFrom<ECPublicParams> for ES384Public {
@@ -73,7 +75,10 @@ impl TryInto<ECPublicParams> for ES384Public {
     type Error = ESError;
 
     fn try_into(self) -> Result<ECPublicParams, Self::Error> {
-        Ok(ECPublicParams::from_public_key(&self.verifying_key.into(), "P-384")?)
+        Ok(ECPublicParams::from_public_key(
+            &self.verifying_key.into(),
+            "P-384",
+        )?)
     }
 }
 

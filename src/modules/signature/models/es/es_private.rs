@@ -1,24 +1,22 @@
-
 use crate::modules::key::JwkType;
 use crate::modules::signature::es::ESError;
+use crate::modules::signature::{JwsSign, JwsVerify};
 use ecdsa::elliptic_curve::CurveArithmetic;
 use ecdsa::signature::{Signer, Verifier};
 use ecdsa::{EcdsaCurve, Signature, SigningKey};
 use elliptic_curve::SecretKey;
-use std::convert::Infallible;
-use crate::modules::signature::{JwSign, JwVerify};
 
 #[derive(Debug, Clone)]
 pub struct ESPrivate<C>
 where
     C: CurveArithmetic + EcdsaCurve + ecdsa::DigestAlgorithm,
-// AffinePoint<C>: FromSec1Point<C> + ToSec1Point<C>,
-// FieldBytesSize<C>: sec1::ModulusSize,
+    // AffinePoint<C>: FromSec1Point<C> + ToSec1Point<C>,
+    // FieldBytesSize<C>: sec1::ModulusSize,
 {
     pub(crate) signing_key: SigningKey<C>,
 }
 
-impl<C> JwVerify for ESPrivate<C>
+impl<C> JwsVerify for ESPrivate<C>
 where
     C: CurveArithmetic + EcdsaCurve + ecdsa::DigestAlgorithm,
 {
@@ -33,13 +31,13 @@ where
     }
 }
 
-impl<C> JwSign for ESPrivate<C>
+impl<C> JwsSign for ESPrivate<C>
 where
     C: EcdsaCurve + CurveArithmetic + ecdsa::DigestAlgorithm,
 {
-    type Error = Infallible;
+    type Error = !;
 
-    fn sign(&self, payload: &[u8]) -> Result<Vec<u8>, <Self as JwSign>::Error> {
+    fn sign(&self, payload: &[u8]) -> Result<Vec<u8>, <Self as JwsSign>::Error> {
         let signature: Signature<C> = Signer::sign(&self.signing_key, payload);
         Ok(signature.to_vec())
     }
@@ -59,7 +57,9 @@ where
     C: EcdsaCurve + CurveArithmetic + ecdsa::DigestAlgorithm,
 {
     fn from(key: SecretKey<C>) -> Self {
-        ESPrivate { signing_key: SigningKey::from(key) }
+        ESPrivate {
+            signing_key: SigningKey::from(key),
+        }
     }
 }
 
@@ -76,24 +76,22 @@ where
 mod tests {
     use crate::modules::params::ec::ECPrivateParams;
     use crate::modules::signature::es::ES256Private;
-    use crate::modules::signature::{JwSign, JwVerify};
+    use crate::modules::signature::{JwsSign, JwsVerify};
 
     #[test]
     fn inner_from_params_works() {
-        let a = ES256Private::try_from(
-            ECPrivateParams {
-                crv: "P-256".to_string(),
-                x: "Q5PISQVZ7LMwDNrjCNUcPLR45-zArUIqVazbscbLZ5Y".to_string(),
-                y: "cum17-MtTGX2X7yrI0tvp0Xl9NVEmHUuotAwyJHOv7I".to_string(),
-                d: "3XAy6ko-fegKfkV5uE5nKY4wTncjvFMYTJM0uh4rj8E".to_string(),
-            },
-        )
-            .expect("To have been generated");
+        let a = ES256Private::try_from(ECPrivateParams {
+            crv: "P-256".to_string(),
+            x: "Q5PISQVZ7LMwDNrjCNUcPLR45-zArUIqVazbscbLZ5Y".to_string(),
+            y: "cum17-MtTGX2X7yrI0tvp0Xl9NVEmHUuotAwyJHOv7I".to_string(),
+            d: "3XAy6ko-fegKfkV5uE5nKY4wTncjvFMYTJM0uh4rj8E".to_string(),
+        })
+        .expect("To have been generated");
 
-        let signature = a.sign(b"Hello world")
-            .expect("infallible");
+        let signature = a.sign(b"Hello world").expect("infallible");
 
-        let correct = a.verify(b"Hello world", &signature)
+        let correct = a
+            .verify(b"Hello world", &signature)
             .expect("To have been verified");
 
         assert!(correct);

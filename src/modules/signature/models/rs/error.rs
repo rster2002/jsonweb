@@ -1,5 +1,5 @@
-use thiserror::Error;
 use crate::modules::params::rsa::RSAParamsError;
+use thiserror::Error;
 
 #[derive(Debug, Error)]
 pub enum RSError {

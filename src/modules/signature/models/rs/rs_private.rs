@@ -1,16 +1,15 @@
-
 use crate::modules::key::{JwkPrivateParams, JwkPublicParams, JwkType};
+use crate::modules::params::rsa::{RSAPrivateParams, RSAPublicParams};
+use crate::modules::signature::rs::RSError;
+use crate::modules::signature::{JwsSign, JwsVerify};
 use base64::Engine;
 use base64::prelude::BASE64_URL_SAFE_NO_PAD;
 use const_oid::AssociatedOid;
 use digest::Digest;
 use rsa::BoxedUint;
 use rsa::PrivateKey;
-use std::marker::PhantomData;
 use rsa::traits::{PrivateKeyParts, PublicKeyParts};
-use crate::modules::params::rsa::{RSAPrivateParams, RSAPublicParams};
-use crate::modules::signature::{JwSign, JwVerify};
-use crate::modules::signature::rs::RSError;
+use std::marker::PhantomData;
 
 #[derive(Debug, Clone)]
 pub struct RSPrivate<D>
@@ -21,7 +20,7 @@ where
     _p: PhantomData<D>,
 }
 
-impl<D> JwVerify for RSPrivate<D>
+impl<D> JwsVerify for RSPrivate<D>
 where
     D: Digest + AssociatedOid,
 {
@@ -38,7 +37,7 @@ where
     }
 }
 
-impl<D> JwSign for RSPrivate<D>
+impl<D> JwsSign for RSPrivate<D>
 where
     D: Digest + AssociatedOid,
 {
@@ -98,7 +97,9 @@ where
     type Error = RSError;
 
     fn try_into(self) -> Result<RSAPublicParams, Self::Error> {
-        Ok(RSAPublicParams::from_public_key(self.private_key.as_public_key().clone())?)
+        Ok(RSAPublicParams::from_public_key(
+            self.private_key.as_public_key().clone(),
+        )?)
     }
 }
 
@@ -124,8 +125,8 @@ where
 #[cfg(test)]
 mod tests {
     use crate::modules::params::rsa::RSAPrivateParams;
-    use crate::modules::signature::{JwSign, JwVerify};
     use crate::modules::signature::rs::RS256Private;
+    use crate::modules::signature::{JwsSign, JwsVerify};
 
     fn rfc_7517_a_2_rsa_params() -> RSAPrivateParams {
         // https://www.rfc-editor.org/info/rfc7517/#appendix-A.2

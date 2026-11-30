@@ -1,4 +1,5 @@
-use crate::modules::encryption::{JweKeyAgreement, JweKeyWrap};
+use crate::algorithm::JwAlg;
+use crate::modules::encryption::JweKeyWrap;
 
 /// Direct encryption using a shared key.
 pub struct DirectEncryption {
@@ -11,24 +12,14 @@ impl DirectEncryption {
     }
 }
 
+impl JwAlg for DirectEncryption {
+    const ALG: &'static str = "dir";
+}
+
 impl JweKeyWrap for DirectEncryption {
     type Error = !;
-    const ALG: &'static str = "dir";
 
-    fn wrap(&self, cek: &[u8]) -> Result<Vec<u8>, Self::Error> {
+    fn wrap(&self, _: &[u8]) -> Result<Vec<u8>, Self::Error> {
         Ok(Vec::new())
     }
 }
-
-// impl JweKeyAgreement for DirectEncryption {
-//     type Error = !;
-//     const JWE_ALG: &'static str = "";
-//
-//     fn wrap(&self, cek: &[u8]) -> Result<Vec<u8>, Self::Error> {
-//         Ok(Vec::new())
-//     }
-//
-//     fn cek(&self, expected_size: usize) -> Result<Vec<u8>, Self::Error> {
-//         Ok(self.key.iter().take(expected_size).cloned().collect())
-//     }
-// }

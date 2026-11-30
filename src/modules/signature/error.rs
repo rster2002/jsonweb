@@ -19,7 +19,7 @@ pub enum JwsError {
 
     #[error("JWS header does not contain an `alg` field")]
     NoAlg,
-    
+
     #[error("Algorithm in JWS header does not match algorithm used to verify")]
     UnmatchedAlgorithm,
 
@@ -31,7 +31,7 @@ pub enum JwsError {
 
     #[error("Failed to decode JWS payload: {0}")]
     DecodeBase64Payload(#[source] base64::DecodeError),
-    
+
     #[error("No signature found when verifying compact JWS")]
     NoSignature,
 

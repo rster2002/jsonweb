@@ -1,10 +1,10 @@
+use crate::modules::params::rsa::RSAParamsError;
 use base64::Engine;
 use base64::prelude::BASE64_URL_SAFE_NO_PAD;
 use elliptic_curve::bigint::BoxedUint;
-use rsa::{PrivateKey, PublicKey};
 use rsa::traits::{PrivateKeyParts, PublicKeyParts};
+use rsa::{PrivateKey, PublicKey};
 use serde::{Deserialize, Serialize};
-use crate::modules::params::rsa::RSAParamsError;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct RSAPrivateParams {
@@ -163,8 +163,8 @@ impl RSAPrivateParams {
 
         if qi
             != private_key
-            .crt_coefficient()
-            .ok_or(RSAParamsError::MissingPrecompute)?
+                .crt_coefficient()
+                .ok_or(RSAParamsError::MissingPrecompute)?
         {
             return Err(RSAParamsError::MismatchedQI);
         }

@@ -1,13 +1,13 @@
 use crate::modules::header::JoseHeader;
+use crate::modules::signature::PartialJwsVerify;
 use crate::modules::signature::error::JwsError;
 use base64::Engine;
 use base64::prelude::BASE64_URL_SAFE_NO_PAD;
-use crate::modules::signature::PartialJwAlgVerify;
 
 /// Verify a compact JWS signature using the specified algorithm.
 pub fn verify_compact<A>(signature: &str, algorithm: &A) -> Result<(JoseHeader, Vec<u8>), JwsError>
 where
-    A: PartialJwAlgVerify
+    A: PartialJwsVerify,
 {
     let mut parts = signature.splitn(3, '.');
     let header_string = parts.next().ok_or(JwsError::NoHeader)?;
@@ -33,7 +33,7 @@ where
         None => Err(JwsError::UnmatchedAlgorithm),
         Some(Err(error)) => Err(JwsError::AlgError(error.to_string())),
         Some(Ok(false)) => Err(JwsError::InvalidSignature),
-        Some(Ok(true)) => Ok((header_json, payload_bytes))
+        Some(Ok(true)) => Ok((header_json, payload_bytes)),
     }
 }
 

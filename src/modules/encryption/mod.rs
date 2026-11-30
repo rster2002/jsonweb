@@ -1,13 +1,13 @@
 mod algorithm;
-mod encoding;
-mod functions;
-mod traits;
 mod compression;
+mod encoding;
 mod error;
+mod functions;
 mod models;
+mod traits;
 
+pub use compression::*;
 pub use functions::*;
 pub use traits::*;
-pub use compression::*;
 
 pub use models::*;

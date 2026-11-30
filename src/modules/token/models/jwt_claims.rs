@@ -1,6 +1,6 @@
+use crate::token::JwtError;
 use chrono::{DateTime, Duration, Utc};
 use serde::{Deserialize, Serialize};
-use crate::token::JwtError;
 
 /// Claims as defined in [RFC 7519](https://www.rfc-editor.org/rfc/rfc7519). Should be included in
 /// the payload of a JWT token to add context and control to the token.

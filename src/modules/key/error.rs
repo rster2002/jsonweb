@@ -7,13 +7,13 @@ pub enum JwkError {
 
     #[error("Mismatched key type")]
     MismatchedKeyType,
-    
+
     #[error("Missing algorithm")]
     MissingAlgorithm,
 
     #[error("Mismatched algorithm")]
     MismatchedAlgorithm,
-    
+
     // TODO remove
     #[error("Failed")]
     Failed,

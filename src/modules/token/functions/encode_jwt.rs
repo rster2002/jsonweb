@@ -1,6 +1,6 @@
-use crate::algorithm::{JwAlg};
+use crate::algorithm::JwAlg;
 use crate::modules::header::JoseHeader;
-use crate::modules::signature::{sign_compact, JwSign};
+use crate::modules::signature::{JwsSign, sign_compact};
 use crate::token::{JwtClaims, JwtError};
 use serde::Serialize;
 
@@ -13,10 +13,10 @@ pub fn encode_jwt<T, A>(
 ) -> Result<String, JwtError>
 where
     T: Serialize,
-    A: JwAlg + JwSign,
+    A: JwAlg + JwsSign,
 {
     let header = header.clone().or(JoseHeader {
-        alg: Some(A::alg().as_ref().to_string()),
+        alg: Some(A::ALG.to_string()),
         typ: Some("JWT".to_string()),
         ..Default::default()
     });

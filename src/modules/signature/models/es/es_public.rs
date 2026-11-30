@@ -1,11 +1,10 @@
-
 use crate::modules::key::JwkType;
+use crate::modules::signature::JwsVerify;
 use ecdsa::elliptic_curve::sec1::{FromSec1Point, ToSec1Point};
 use ecdsa::elliptic_curve::{AffinePoint, CurveArithmetic, FieldBytesSize, sec1};
 use ecdsa::signature::Verifier;
 use ecdsa::{EcdsaCurve, Signature, VerifyingKey};
 use elliptic_curve::PublicKey;
-use crate::modules::signature::JwVerify;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ESPublic<C>
@@ -54,7 +53,7 @@ where
     }
 }
 
-impl<C> JwVerify for ESPublic<C>
+impl<C> JwsVerify for ESPublic<C>
 where
     C: EcdsaCurve + CurveArithmetic + ecdsa::DigestAlgorithm,
     AffinePoint<C>: FromSec1Point<C> + ToSec1Point<C>,

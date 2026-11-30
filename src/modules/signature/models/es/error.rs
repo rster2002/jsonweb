@@ -1,11 +1,11 @@
-use thiserror::Error;
 use crate::modules::params::ec::ECParamsError;
+use thiserror::Error;
 
 #[derive(Debug, Error)]
 pub enum ESError {
     #[error(transparent)]
     ECParamsError(#[from] ECParamsError),
-    
+
     #[error("Malformed signature")]
     MalformedSignature,
 

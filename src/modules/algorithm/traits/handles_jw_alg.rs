@@ -6,9 +6,10 @@ pub trait HandlesJwAlg {
 }
 
 impl<T> HandlesJwAlg for T
-where T : JwAlg
+where
+    T: JwAlg,
 {
     fn handles_alg(&self, alg: &str) -> bool {
-        T::alg().as_ref() == alg
+        T::ALG == alg
     }
 }

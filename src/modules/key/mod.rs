@@ -1,12 +1,12 @@
+mod error;
 mod models;
 mod traits;
-mod error;
 
+pub use error::JwkError;
+pub use models::jwk::Jwk;
 pub use traits::jwk_private_params::JwkPrivateParams;
 pub use traits::jwk_public_params::JwkPublicParams;
 pub use traits::jwk_type::JwkType;
-pub use models::jwk::Jwk;
-pub use error::JwkError;
 
 #[cfg(all(test, feature = "rs256"))]
 mod tests {
@@ -18,7 +18,6 @@ mod tests {
 
     #[test]
     fn jwk_is_created_correctly() {
-        let string = read_to_string("./test-files/es256-private.jwks.json")
-            .unwrap();
+        let string = read_to_string("./test-files/es256-private.jwks.json").unwrap();
     }
 }

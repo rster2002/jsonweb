@@ -1,6 +1,6 @@
 mod error;
-mod models;
 mod functions;
+mod models;
 
 pub use error::JwtError;
 pub use models::jwt_claims::JwtClaims;

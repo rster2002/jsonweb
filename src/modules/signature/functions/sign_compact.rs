@@ -1,9 +1,9 @@
-use crate::algorithm::{JwAlg};
+use crate::algorithm::JwAlg;
 use crate::modules::header::JoseHeader;
+use crate::modules::signature::JwsSign;
 use crate::modules::signature::error::JwsError;
 use base64::Engine;
 use base64::prelude::BASE64_URL_SAFE_NO_PAD;
-use crate::modules::signature::JwSign;
 
 /// Sign a payload using the specified algorithm.
 pub fn sign_compact<A>(
@@ -12,7 +12,7 @@ pub fn sign_compact<A>(
     algorithm: &A,
 ) -> Result<String, JwsError>
 where
-    A: JwAlg + JwSign,
+    A: JwAlg + JwsSign,
 {
     let header = header.or(JoseHeader::from(algorithm));
     let header_bytes = serde_json::to_vec(&header)?;
@@ -21,7 +21,8 @@ where
     let content_string = BASE64_URL_SAFE_NO_PAD.encode(payload);
     let target = format!("{}.{}", header_string, content_string);
 
-    let signature_bytes = algorithm.sign(target.as_bytes())
+    let signature_bytes = algorithm
+        .sign(target.as_bytes())
         .map_err(|e| JwsError::AlgError(e.to_string()))?;
     let signature_string = BASE64_URL_SAFE_NO_PAD.encode(&signature_bytes);
 
@@ -42,14 +43,12 @@ mod tests {
         let payload = b"Hello world";
         let hs256 = HS256Private::new(b"secret").unwrap();
 
-        let signed = sign_compact(
-            JoseHeader::default(),
-            payload,
-            &hs256,
-        )
-        .unwrap();
+        let signed = sign_compact(JoseHeader::default(), payload, &hs256).unwrap();
 
-        assert_eq!(signed, "eyJhbGciOiJIUzI1NiJ9.SGVsbG8gd29ybGQ.lx8XX3uMIc57Na8JUblW-_qwlZ3H2bwkSZwvL8Iqa5w");
+        assert_eq!(
+            signed,
+            "eyJhbGciOiJIUzI1NiJ9.SGVsbG8gd29ybGQ.lx8XX3uMIc57Na8JUblW-_qwlZ3H2bwkSZwvL8Iqa5w"
+        );
     }
 
     #[test]

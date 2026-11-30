@@ -1,5 +1,5 @@
-use thiserror::Error;
 use crate::modules::signature::JwsError;
+use thiserror::Error;
 
 #[derive(Debug, Error)]
 #[error(transparent)]

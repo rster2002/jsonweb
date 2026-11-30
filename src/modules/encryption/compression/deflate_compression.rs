@@ -1,11 +1,14 @@
-use std::convert::Infallible;
+use crate::algorithm::JwZip;
 use crate::modules::encryption::JweCompression;
 
 pub struct DeflateCompression;
 
+impl JwZip for DeflateCompression {
+    const ZIP: &'static str = "DEF";
+}
+
 impl JweCompression for DeflateCompression {
     type Error = !;
-    const ZIP: &'static str = "DEF";
 
     fn compress(&self, data: &[u8]) -> Result<Vec<u8>, Self::Error> {
         todo!()

@@ -1,9 +1,9 @@
 mod error;
-mod rs_public;
 mod rs_private;
+mod rs_public;
 
-pub use rs_public::RSPublic;
 pub use rs_private::RSPrivate;
+pub use rs_public::RSPublic;
 
 pub use error::RSError;
 

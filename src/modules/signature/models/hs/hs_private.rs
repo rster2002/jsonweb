@@ -1,16 +1,14 @@
-
 use crate::modules::key::{JwkPrivateParams, JwkType};
+use crate::modules::params::oct::OctPrivateParams;
+use crate::modules::signature::hs::error::HSError;
+use crate::modules::signature::{JwsSign, JwsVerify};
 use base64::Engine;
 use base64::prelude::BASE64_URL_SAFE_NO_PAD;
 use digest::KeyInit;
 use digest::block_api::EagerHash;
 use hmac::{Hmac, Mac};
 use rand::RngCore;
-use std::convert::Infallible;
 use std::fmt::{Debug, Formatter};
-use crate::modules::params::oct::OctPrivateParams;
-use crate::modules::signature::hs::error::HSError;
-use crate::modules::signature::{JwSign, JwVerify};
 
 #[derive(Clone)]
 pub struct HSPrivate<D>
@@ -42,29 +40,29 @@ where
     }
 }
 
-impl<D> JwVerify for HSPrivate<D>
-where D: EagerHash,
+impl<D> JwsVerify for HSPrivate<D>
+where
+    D: EagerHash,
 {
-    type Error = Infallible;
+    type Error = !;
 
-    fn verify(&self, payload: &[u8], signature: &[u8]) -> Result<bool, Infallible> {
+    fn verify(&self, payload: &[u8], signature: &[u8]) -> Result<bool, !> {
         let mut inner = self.hmac.clone();
         inner.update(payload);
 
-        let finalized = inner.finalize()
-            .into_bytes()
-            .to_vec();
+        let finalized = inner.finalize().into_bytes().to_vec();
 
         Ok(signature == finalized)
     }
 }
 
-impl<D> JwSign for HSPrivate<D>
-where D : EagerHash,
+impl<D> JwsSign for HSPrivate<D>
+where
+    D: EagerHash,
 {
-    type Error = Infallible;
+    type Error = !;
 
-    fn sign(&self, payload: &[u8]) -> Result<Vec<u8>, Infallible> {
+    fn sign(&self, payload: &[u8]) -> Result<Vec<u8>, !> {
         let mut inner = self.hmac.clone();
         inner.update(payload);
 
@@ -73,7 +71,8 @@ where D : EagerHash,
 }
 
 impl<D> Debug for HSPrivate<D>
-where D : EagerHash,
+where
+    D: EagerHash,
 {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         write!(f, "HSPrivate(..)")
@@ -87,7 +86,8 @@ where
     type Error = HSError;
 
     fn try_from(value: OctPrivateParams) -> Result<Self, Self::Error> {
-        let k = BASE64_URL_SAFE_NO_PAD.decode(value.k)
+        let k = BASE64_URL_SAFE_NO_PAD
+            .decode(value.k)
             .map_err(HSError::FailedToBase64DecodeK)?;
 
         Ok(HSPrivate::new(&k)?)
@@ -98,11 +98,11 @@ impl<D> TryInto<OctPrivateParams> for HSPrivate<D>
 where
     D: EagerHash,
 {
-    type Error = Infallible;
+    type Error = !;
 
     fn try_into(self) -> Result<OctPrivateParams, Self::Error> {
         Ok(OctPrivateParams {
-            k: BASE64_URL_SAFE_NO_PAD.encode(self.key)
+            k: BASE64_URL_SAFE_NO_PAD.encode(self.key),
         })
     }
 }
@@ -117,17 +117,18 @@ where
 }
 
 impl<D> JwkPrivateParams for HSPrivate<D>
-where D : EagerHash,
+where
+    D: EagerHash,
 {
     type PrivateParams = OctPrivateParams;
 }
 
 #[cfg(test)]
 mod tests {
+    use crate::modules::signature::hs::HS256Private;
+    use crate::modules::signature::{JwsSign, JwsVerify};
     use base64::Engine;
     use base64::prelude::BASE64_URL_SAFE_NO_PAD;
-    use crate::modules::signature::hs::HS256Private;
-    use crate::modules::signature::{JwSign, JwVerify};
 
     #[test]
     fn hs256_algorithm_works_as_expected() {
@@ -137,7 +138,10 @@ mod tests {
         let signature_bytes = alg.sign(payload).unwrap();
         let signature_string = BASE64_URL_SAFE_NO_PAD.encode(&signature_bytes);
 
-        assert_eq!(signature_string, "AeQU9YyCnBlrJwtd1PVmGW3apn6kQ6yi_U4qT9o0vkQ");
+        assert_eq!(
+            signature_string,
+            "AeQU9YyCnBlrJwtd1PVmGW3apn6kQ6yi_U4qT9o0vkQ"
+        );
 
         let verify = alg.verify(payload, &signature_bytes).unwrap();
 
