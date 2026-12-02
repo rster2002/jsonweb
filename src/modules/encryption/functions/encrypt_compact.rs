@@ -69,9 +69,9 @@ where
 #[cfg(test)]
 mod tests {
     use crate::modules::encryption::algorithm::DirectEncryption;
-    use crate::modules::encryption::encoding::aes_gcm::Aes256GmcEncoding;
     use crate::modules::encryption::functions::encrypt_compact::encrypt_compact;
     use crate::modules::encryption::{NoneCompression, random_cek};
+    use crate::modules::encryption::aes_gcm::Aes256GmcEncoding;
     use crate::modules::header::JoseHeader;
 
     #[test]

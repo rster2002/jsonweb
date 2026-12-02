@@ -12,5 +12,10 @@ mod es256;
 #[cfg(feature = "es256")]
 pub use es256::*;
 
+// TODO optional
 #[cfg(feature = "es384")]
 pub mod es384;
+
+// TODO optional
+#[cfg(feature = "es384")]
+pub use es384::*;

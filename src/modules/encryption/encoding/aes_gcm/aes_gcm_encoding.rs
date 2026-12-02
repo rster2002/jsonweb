@@ -1,19 +1,11 @@
-use crate::algorithm::JwEnc;
 use crate::modules::encryption::{EncryptionResult, JweEncoding};
-use aes::Aes256;
 use aes::cipher::array::ArraySize;
 use aes::cipher::{BlockCipherEncrypt, InOutBuf, KeyInit, KeySizeUser};
 use aes_gcm::aead::common::Generate;
 use aes_gcm::{AeadInOut, AesGcm, Key, Nonce};
 use digest::common::BlockSizeUser;
-use digest::typenum::{U12, U16, Unsigned};
+use digest::typenum::{U16, Unsigned};
 use std::marker::PhantomData;
-
-pub type Aes256GmcEncoding = AesGcmEncoding<Aes256, U12>;
-
-impl JwEnc for Aes256GmcEncoding {
-    const ENC: &'static str = "A256GCM";
-}
 
 #[derive(Debug)]
 pub struct AesGcmEncoding<A, N>
@@ -25,7 +17,11 @@ where
     _n: PhantomData<N>,
 }
 
-impl Default for Aes256GmcEncoding {
+impl<A, N> Default for AesGcmEncoding<A, N>
+where
+    A: KeySizeUser + KeyInit + BlockCipherEncrypt + BlockSizeUser<BlockSize = U16>,
+    N: ArraySize,
+{
     fn default() -> Self {
         Self {
             _a: PhantomData,

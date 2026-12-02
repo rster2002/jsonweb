@@ -34,7 +34,7 @@ rand = ["dep:rand"]
 # JOSE
 jws = []
 jwt = ["jws", "hs256"]
-jwe = ["rsaes-oaep", "deflate", "dep:rand"]
+jwe = ["deflate", "dep:rand"]
 
 # Families
 rsa = ["dep:rsa"]
@@ -59,6 +59,8 @@ es384 = ["ec", "dep:p384"]
 rsaes-oaep = ["rsa"]
 
 # JWE encodings
+aes_gcm = ["a128gcm", "a256gcm"]
+a128gcm = ["dep:aes-gcm", "dep:aes"]
 a256gcm = ["dep:aes-gcm", "dep:aes"]
 
 # JWE compression
