@@ -1,12 +1,8 @@
 mod error;
 mod models;
-mod traits;
 
 pub use error::JwkError;
 pub use models::jwk::Jwk;
-pub use traits::jwk_private_params::JwkPrivateParams;
-pub use traits::jwk_public_params::JwkPublicParams;
-pub use traits::jwk_type::JwkType;
 
 #[cfg(all(test, feature = "rs256"))]
 mod tests {

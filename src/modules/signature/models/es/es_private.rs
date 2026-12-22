@@ -1,4 +1,3 @@
-use crate::modules::key::JwkType;
 use crate::modules::signature::es::ESError;
 use crate::modules::signature::{JwsSign, JwsVerify};
 use ecdsa::elliptic_curve::CurveArithmetic;
@@ -10,8 +9,6 @@ use elliptic_curve::SecretKey;
 pub struct ESPrivate<C>
 where
     C: CurveArithmetic + EcdsaCurve + ecdsa::DigestAlgorithm,
-    // AffinePoint<C>: FromSec1Point<C> + ToSec1Point<C>,
-    // FieldBytesSize<C>: sec1::ModulusSize,
 {
     pub(crate) signing_key: SigningKey<C>,
 }
@@ -40,15 +37,6 @@ where
     fn sign(&self, payload: &[u8]) -> Result<Vec<u8>, <Self as JwsSign>::Error> {
         let signature: Signature<C> = Signer::sign(&self.signing_key, payload);
         Ok(signature.to_vec())
-    }
-}
-
-impl<C> JwkType for ESPrivate<C>
-where
-    C: EcdsaCurve + CurveArithmetic + ecdsa::DigestAlgorithm,
-{
-    fn kty() -> impl AsRef<str> {
-        "EC"
     }
 }
 

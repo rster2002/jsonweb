@@ -1,8 +1,7 @@
 use crate::algorithm::{HandlesJwAlg, JwAlg};
-use crate::key::JwkPublicParams;
 use crate::modules::key::models::jwk_key_op::JwkKeyOp;
 use crate::modules::key::models::jwt_use::JwkUse;
-use crate::modules::key::{JwkError, JwkPrivateParams, JwkType};
+use crate::modules::key::error::JwkError;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 

@@ -1,13 +1,10 @@
-use crate::modules::key::{JwkPublicParams, JwkType};
+use crate::modules::params::JwaPublicParams;
 use crate::modules::params::rsa::{RSAPrivateParams, RSAPublicParams};
 use crate::modules::signature::JwsVerify;
 use crate::modules::signature::rs::{RSError, RSPrivate};
-use base64::Engine;
-use base64::prelude::BASE64_URL_SAFE_NO_PAD;
 use const_oid::AssociatedOid;
 use digest::Digest;
-use rsa::traits::PublicKeyParts;
-use rsa::{BoxedUint, PublicKey};
+use rsa::PublicKey;
 use std::marker::PhantomData;
 
 #[derive(Debug, Clone)]
@@ -79,16 +76,7 @@ where
     }
 }
 
-impl<D> JwkType for RSPublic<D>
-where
-    D: AssociatedOid + Digest,
-{
-    fn kty() -> impl AsRef<str> {
-        "RSA"
-    }
-}
-
-impl<D> JwkPublicParams for RSPublic<D>
+impl<D> JwaPublicParams for RSPublic<D>
 where
     D: Digest + AssociatedOid,
 {

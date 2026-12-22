@@ -1,4 +1,3 @@
-use crate::modules::key::JwkType;
 use crate::modules::signature::JwsVerify;
 use ecdsa::elliptic_curve::sec1::{FromSec1Point, ToSec1Point};
 use ecdsa::elliptic_curve::{AffinePoint, CurveArithmetic, FieldBytesSize, sec1};
@@ -39,17 +38,6 @@ where
         ESPublic {
             verifying_key: value,
         }
-    }
-}
-
-impl<C> JwkType for ESPublic<C>
-where
-    C: EcdsaCurve + CurveArithmetic + ecdsa::DigestAlgorithm,
-    AffinePoint<C>: FromSec1Point<C> + ToSec1Point<C>,
-    FieldBytesSize<C>: sec1::ModulusSize,
-{
-    fn kty() -> impl AsRef<str> {
-        "EC"
     }
 }
 

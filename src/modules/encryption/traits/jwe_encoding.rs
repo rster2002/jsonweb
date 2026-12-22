@@ -1,7 +1,7 @@
 use crate::modules::encryption::EncryptionResult;
 
 pub trait JweEncoding {
-    type Error: std::error::Error;
+    type Error: std::error::Error + Send + Sync + 'static;
 
     /// Length of the Content Encryption Key (CEK) in to hint to the `alg`.
     const CEK_LENGTH: usize;

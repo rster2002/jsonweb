@@ -35,6 +35,7 @@ rand = ["dep:rand"]
 jws = []
 jwt = ["jws", "hs256"]
 jwe = ["deflate", "dep:rand"]
+jwk = []
 
 # Families
 rsa = ["dep:rsa"]

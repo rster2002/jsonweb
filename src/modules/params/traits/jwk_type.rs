@@ -1,3 +1,3 @@
-pub trait JwkType {
+pub trait JwaKty {
     fn kty() -> impl AsRef<str>;
 }

@@ -1,5 +1,5 @@
-use crate::modules::key::{JwkPrivateParams, JwkType};
 use crate::modules::params::oct::OctPrivateParams;
+use crate::modules::params::{JwaKty, JwaPrivateParams};
 use crate::modules::signature::hs::error::HSError;
 use crate::modules::signature::{JwsSign, JwsVerify};
 use base64::Engine;
@@ -107,7 +107,7 @@ where
     }
 }
 
-impl<D> JwkType for HSPrivate<D>
+impl<D> JwaKty for HSPrivate<D>
 where
     D: EagerHash,
 {
@@ -116,7 +116,7 @@ where
     }
 }
 
-impl<D> JwkPrivateParams for HSPrivate<D>
+impl<D> JwaPrivateParams for HSPrivate<D>
 where
     D: EagerHash,
 {

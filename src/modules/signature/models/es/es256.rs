@@ -1,6 +1,6 @@
 use crate::algorithm::JwAlg;
-use crate::modules::key::{JwkPrivateParams, JwkPublicParams};
 use crate::modules::params::ec::{ECPrivateParams, ECPublicParams};
+use crate::modules::params::{JwaPrivateParams, JwaPublicParams};
 use crate::modules::signature::es::{ESError, ESPrivate, ESPublic};
 
 // Private
@@ -44,11 +44,11 @@ impl TryInto<ECPublicParams> for ES256Private {
     }
 }
 
-impl JwkPrivateParams for ES256Private {
+impl JwaPrivateParams for ES256Private {
     type PrivateParams = ECPrivateParams;
 }
 
-impl JwkPublicParams for ES256Private {
+impl JwaPublicParams for ES256Private {
     type PublicParams = ECPublicParams;
 }
 
@@ -82,6 +82,6 @@ impl TryInto<ECPublicParams> for ES256Public {
     }
 }
 
-impl JwkPublicParams for ES256Public {
+impl JwaPublicParams for ES256Public {
     type PublicParams = ECPublicParams;
 }

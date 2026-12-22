@@ -16,7 +16,6 @@ where
         .map_err(|e| JwsError::DecodeBase64Header(e))?;
     let header_json: JoseHeader =
         serde_json::from_slice(&header_bytes).map_err(|e| JwsError::DecodeJsonHeader(e))?;
-    let header_alg = header_json.alg.as_ref().ok_or(JwsError::NoAlg)?;
 
     let payload_string = parts.next().ok_or(JwsError::NoPayload)?;
     let payload_bytes = BASE64_URL_SAFE_NO_PAD
@@ -29,7 +28,7 @@ where
         .map_err(|e| JwsError::DecodeBase64Signature(e))?;
 
     let target = format!("{}.{}", header_string, payload_string);
-    match algorithm.partial_verify(&header_alg, target.as_bytes(), &signature_bytes) {
+    match algorithm.partial_verify(&header_json, target.as_bytes(), &signature_bytes) {
         None => Err(JwsError::UnmatchedAlgorithm),
         Some(Err(error)) => Err(JwsError::AlgError(error.to_string())),
         Some(Ok(false)) => Err(JwsError::InvalidSignature),
