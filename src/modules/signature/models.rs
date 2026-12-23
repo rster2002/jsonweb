@@ -4,4 +4,4 @@ pub mod es;
 pub mod hs;
 #[cfg(any(feature = "rs256", feature = "rs384", feature = "rs512"))]
 pub mod rs;
-mod boxed;
+mod any;
