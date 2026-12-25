@@ -32,6 +32,5 @@ mod tests {
 
     any_public_verify!(AnyPublic; RS256Public, RS384Public);
 
-    fn test() {
-    }
+    fn test() {}
 }

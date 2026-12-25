@@ -52,6 +52,18 @@ impl JwaPublicParams for ES256Private {
     type PublicParams = ECPublicParams;
 }
 
+#[cfg(feature = "jwk")]
+impl TryFrom<crate::key::Jwk> for ES256Private {
+    type Error = ESError;
+
+    fn try_from(value: crate::key::Jwk) -> Result<Self, Self::Error> {
+        value.guard_alg(Self::ALG)?;
+        value.guard_sign_use()?;
+
+        Self::try_from(value.into_params::<ECPrivateParams>()?)
+    }
+}
+
 // Public
 pub type ES256Public = ESPublic<p256::NistP256>;
 

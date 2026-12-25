@@ -1,8 +1,10 @@
+use std::collections::HashSet;
 use crate::algorithm::{HandlesJwAlg, JwAlg};
 use crate::modules::key::models::jwk_key_op::JwkKeyOp;
 use crate::modules::key::models::jwt_use::JwkUse;
 use crate::modules::key::error::JwkError;
 use serde::{Deserialize, Serialize};
+use serde::de::DeserializeOwned;
 use serde_json::Value;
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -11,7 +13,7 @@ pub struct Jwk {
 
     #[serde(rename = "use")]
     pub usage: Option<JwkUse>,
-    pub key_ops: Option<Vec<JwkKeyOp>>,
+    pub key_ops: Option<HashSet<JwkKeyOp>>,
     pub alg: Option<String>,
     pub kid: Option<String>,
     pub x5u: Option<String>,
@@ -22,7 +24,105 @@ pub struct Jwk {
     pub x5t_s256: Option<String>,
 
     #[serde(flatten)]
-    pub parameters: Value,
+    pub params: Value,
+}
+
+impl Jwk {
+    pub fn into_params<T>(self) -> Result<T, JwkError>
+    where T : DeserializeOwned
+    {
+        Ok(serde_json::from_value(self.params)?)
+    }
+
+    /// Helper function to guard that the JWK has specified its use with either `use` or `key_ops`.
+    pub fn guard_specified_use(&self) -> Result<(), JwkError> {
+        if self.usage.is_none() && self.key_ops.is_none() {
+            return Err(JwkError::NoUseSpecified);
+        }
+
+        Ok(())
+    }
+
+    /// Helper function to guard against mismatched signing use.
+    pub fn guard_sign_use(&self) -> Result<(), JwkError> {
+        self.guard_specified_use()?;
+
+        if let Some(usage) = &self.usage && !usage.is_signature() {
+            return Err(JwkError::NoUseSigning);
+        }
+
+        if let Some(key_ops) = &self.key_ops && !key_ops.contains(&JwkKeyOp::Sign) {
+            return Err(JwkError::NoUseSigning);
+        }
+
+        Ok(())
+    }
+
+    /// Helper function to guard against mismatched verifying use.
+    pub fn guard_verify_use(&self) -> Result<(), JwkError> {
+        self.guard_specified_use()?;
+
+        if let Some(usage) = &self.usage && !usage.is_signature() {
+            return Err(JwkError::NoUseVerifying);
+        }
+
+        if let Some(key_ops) = &self.key_ops && !key_ops.contains(&JwkKeyOp::Verify) {
+            return Err(JwkError::NoUseVerifying);
+        }
+
+        Ok(())
+    }
+
+    /// Helper function to guard against mismatched encryption use.
+    pub fn guard_encrypt_use(&self) -> Result<(), JwkError> {
+        self.guard_specified_use()?;
+
+        if let Some(usage) = &self.usage && !usage.is_encryption() {
+            return Err(JwkError::NoUseEncrypting);
+        }
+
+        if let Some(key_ops) = &self.key_ops && !key_ops.contains(&JwkKeyOp::Encrypt) {
+            return Err(JwkError::NoUseEncrypting);
+        }
+
+        Ok(())
+    }
+
+    /// Helper function to guard against mismatched encryption use.
+    pub fn guard_decrypt_use(&self) -> Result<(), JwkError> {
+        self.guard_specified_use()?;
+
+        if let Some(usage) = &self.usage && !usage.is_encryption() {
+            return Err(JwkError::NoUseDecrypting);
+        }
+
+        if let Some(key_ops) = &self.key_ops && !key_ops.contains(&JwkKeyOp::Decrypt) {
+            return Err(JwkError::NoUseDecrypting);
+        }
+
+        Ok(())
+    }
+
+    /// Helper function to guard against mismatched algorithms.
+    pub fn guard_alg(&self, expected_alg: &str) -> Result<(), JwkError> {
+        let Some(alg) = &self.alg else {
+            return Err(JwkError::MissingAlg);
+        };
+
+        if alg != expected_alg {
+            return Err(JwkError::MismatchedAlgorithm(
+                expected_alg.to_string(),
+                alg.to_string(),
+            ));
+        }
+
+        Ok(())
+    }
+
+    /// Whether this key's `use` or `key_ops` allows this key to be used for signing.
+    pub fn sign_use(&self) -> bool {
+        self.guard_sign_use().is_ok()
+    }
 }
 
 impl TryFrom<Value> for Jwk {
