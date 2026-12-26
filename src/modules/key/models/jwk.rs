@@ -28,6 +28,43 @@ pub struct Jwk {
 }
 
 impl Jwk {
+    pub fn new(kty: impl Into<String>) -> Self {
+        Jwk {
+            kty: kty.into(),
+            usage: None,
+            key_ops: None,
+            alg: None,
+            kid: None,
+            x5u: None,
+            x5c: None,
+            x5t: None,
+            x5t_s256: None,
+            params: Value::Null,
+        }
+    }
+
+    pub fn with_alg(mut self, alg: impl Into<String>) -> Self {
+        self.alg = Some(alg.into());
+        self
+    }
+
+    pub fn with_use(mut self, usage: JwkUse) -> Self {
+        self.usage = Some(usage);
+        self
+    }
+
+    pub fn with_key_ops(mut self, key_ops: impl Into<HashSet<JwkKeyOp>>) -> Self {
+        self.key_ops = Some(key_ops.into());
+        self
+    }
+
+    pub fn with_params<T>(mut self, params: T) -> Result<Self, JwkError>
+    where T : Serialize,
+    {
+        self.params = serde_json::to_value(params)?;
+        Ok(self)
+    }
+
     pub fn into_params<T>(self) -> Result<T, JwkError>
     where T : DeserializeOwned
     {

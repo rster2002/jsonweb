@@ -11,6 +11,9 @@ pub enum JwkError {
     #[error("Missing algorithm")]
     MissingAlg,
 
+    #[error("Unsupported algorithm")]
+    UnsupportedAlg,
+
     #[error("Mismatched algorithm, expected '{0}' got '{1}'")]
     MismatchedAlgorithm(String, String),
 

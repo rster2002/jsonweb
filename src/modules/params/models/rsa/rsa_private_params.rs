@@ -5,6 +5,7 @@ use elliptic_curve::bigint::BoxedUint;
 use rsa::traits::{PrivateKeyParts, PublicKeyParts};
 use rsa::{PrivateKey, PublicKey};
 use serde::{Deserialize, Serialize};
+use crate::params::JwaKty;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct RSAPrivateParams {
@@ -171,6 +172,10 @@ impl RSAPrivateParams {
 
         Ok(private_key)
     }
+}
+
+impl JwaKty for RSAPrivateParams {
+    const KTY: &'static str = "RSA";
 }
 
 impl TryFrom<PrivateKey> for RSAPrivateParams {

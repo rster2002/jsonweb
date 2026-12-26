@@ -1,9 +1,30 @@
 #[macro_export]
 macro_rules! any_public_verify {
-    ($i:ident; $($j:ident),+ $(,)?) => {
+    ($p:vis $i:ident: $($j:ident),+ $(,)?) => {
         pastey::paste! {
-            enum $i {
+            $p enum $i {
                 $($j($j)),+
+            }
+
+            #[cfg(feature = "jwk")]
+            impl TryFrom<crate::key::Jwk> for $i {
+                type Error = crate::BoxError;
+
+                fn try_from(jwk: crate::key::Jwk) -> Result<Self, Self::Error> {
+                    jwk.guard_verify_use().map_err(crate::BoxError::new)?;
+
+                    let alg = jwk.alg
+                        .as_ref()
+                        .ok_or(crate::BoxError::new(crate::key::JwkError::MissingAlg))?;
+
+                    $(
+                    if <$j as crate::algorithm::JwAlg>::ALG == alg {
+                        return Ok(Self::$j(jwk.try_into().map_err(crate::BoxError::new)?));
+                    }
+                    )+
+
+                    Err(crate::BoxError::new(crate::key::JwkError::UnsupportedAlg))
+                }
             }
 
             impl crate::signature::PartialJwsVerify for $i {
@@ -26,11 +47,11 @@ macro_rules! any_public_verify {
     };
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "rs256", feature = "rs384"))]
 mod tests {
     use crate::signature::rs::{RS256Public, RS384Public};
 
-    any_public_verify!(AnyPublic; RS256Public, RS384Public);
+    any_public_verify!(AnyPublic: RS256Public, RS384Public);
 
     fn test() {}
 }

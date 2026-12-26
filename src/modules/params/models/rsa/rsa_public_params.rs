@@ -6,6 +6,7 @@ use elliptic_curve::bigint::BoxedUint;
 use rsa::PublicKey;
 use rsa::traits::PublicKeyParts;
 use serde::{Deserialize, Serialize};
+use crate::params::JwaKty;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct RSAPublicParams {
@@ -57,6 +58,10 @@ impl TryFrom<RSAPublicParams> for PublicKey {
     fn try_from(value: RSAPublicParams) -> Result<Self, Self::Error> {
         value.public_key()
     }
+}
+
+impl JwaKty for RSAPublicParams {
+    const KTY: &'static str = "RSA";
 }
 
 impl From<RSAPrivateParams> for RSAPublicParams {

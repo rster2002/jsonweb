@@ -2,6 +2,10 @@ use thiserror::Error;
 
 #[derive(Debug, Error)]
 pub enum HSError {
+    #[cfg(feature = "jwk")]
+    #[error(transparent)]
+    JwkError(#[from] crate::key::JwkError),
+
     #[error("Key length is invalid")]
     InvalidLength,
 

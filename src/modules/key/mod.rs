@@ -1,8 +1,8 @@
 mod error;
 mod models;
 
+pub use models::*;
 pub use error::JwkError;
-pub use models::jwk::Jwk;
 
 #[cfg(all(test, feature = "rs256"))]
 mod tests {

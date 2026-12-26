@@ -7,6 +7,7 @@ use elliptic_curve::sec1::{FromSec1Point, ModulusSize, Sec1Point, ToSec1Point};
 use elliptic_curve::{AffinePoint, Curve, CurveArithmetic, FieldBytesSize, PublicKey, SecretKey};
 use serde::{Deserialize, Serialize};
 use std::fmt::{Debug, Formatter};
+use crate::params::JwaKty;
 
 #[derive(Clone, Serialize, Deserialize)]
 pub struct ECPrivateParams {
@@ -119,6 +120,10 @@ impl ECPrivateParams {
 
         Ok(secret_key)
     }
+}
+
+impl JwaKty for ECPrivateParams {
+    const KTY: &'static str = "EC";
 }
 
 impl Debug for ECPrivateParams {

@@ -1,3 +1,3 @@
 pub trait JwaKty {
-    fn kty() -> impl AsRef<str>;
+    const KTY: &'static str;
 }

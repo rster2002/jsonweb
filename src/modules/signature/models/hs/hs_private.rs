@@ -107,15 +107,6 @@ where
     }
 }
 
-impl<D> JwaKty for HSPrivate<D>
-where
-    D: EagerHash,
-{
-    fn kty() -> impl AsRef<str> {
-        "oct"
-    }
-}
-
 impl<D> JwaPrivateParams for HSPrivate<D>
 where
     D: EagerHash,

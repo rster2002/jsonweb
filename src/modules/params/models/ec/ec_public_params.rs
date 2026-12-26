@@ -6,6 +6,7 @@ use digest::typenum::Unsigned;
 use elliptic_curve::sec1::{FromSec1Point, ModulusSize, Sec1Point, ToSec1Point};
 use elliptic_curve::{AffinePoint, Curve, CurveArithmetic, FieldBytesSize, PublicKey};
 use serde::{Deserialize, Serialize};
+use crate::params::JwaKty;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ECPublicParams {
@@ -97,6 +98,10 @@ impl ECPublicParams {
 
         Ok(public_key.unwrap())
     }
+}
+
+impl JwaKty for ECPublicParams {
+    const KTY: &'static str = "EC";
 }
 
 impl From<ECPrivateParams> for ECPublicParams {

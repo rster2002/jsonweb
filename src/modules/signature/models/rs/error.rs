@@ -3,6 +3,10 @@ use thiserror::Error;
 
 #[derive(Debug, Error)]
 pub enum RSError {
+    #[cfg(feature = "jwk")]
+    #[error(transparent)]
+    JwkError(#[from] crate::key::JwkError),
+
     #[error(transparent)]
     RSAParamsError(#[from] RSAParamsError),
 
